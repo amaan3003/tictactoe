@@ -36,8 +36,55 @@ def draw_lines(color = WHITE):
         pygame.draw.line(screen, color, (0,SQUARE_SIZE*i),(WIDTH,SQUARE_SIZE*i))
         pygame.draw.line(screen,color, (SQUARE_SIZE*i,0),(SQUARE_SIZE*i,HEIGHT))    
 
-print(screen)
 
-running = True
+def draw_figures(color = WHITE):
+    for row in range(BOARD_ROWS):
+        for col in range(BOARD_COLS):
+            if board[row][col] == 1:
+                pygame.draw.circle(screen,color,(int((SQUARE_SIZE // 2))+ col * SQUARE_SIZE),int(( SQUARE_SIZE // 2)+ row * SQUARE_SIZE), CIRCLE_RADIUS , CIRCLE_WIDTH)
+            elif board[row][col]==2:
+                pygame.draw.line(screen,color, ( SQUARE_SIZE // 4 + SQUARE_SIZE*col,SQUARE_SIZE//4+SQUARE_SIZE*row),(col*SQUARE_SIZE + 3 * SQUARE_SIZE // 4, row*SQUARE_SIZE + 3* SQUARE_SIZE //4))
+                pygame.draw.line(screen,color, (col*SQUARE_SIZE + 3 * SQUARE_SIZE // 4, row*SQUARE_SIZE +SQUARE_SIZE//4), (SQUARE_SIZE // 4 + SQUARE_SIZE*col , 3 * SQUARE_SIZE//4+SQUARE_SIZE*row))  
 
+
+
+
+def mark_space(row,col,player):
+    board[row][col]= player
+
+
+def available_space(row,col):
+    return board[row][col] == 0
+
+
+def if_board_full(checkBoard = board):
+    for row in range(BOARD_ROWS):
+        for col in range(BOARD_COLS):
+            if checkBoard[row][col] !=0:
+                return True
+        else:
+            return False
+        
+
+def check_win(player,checkBoard = board):
+    for col in range(BOARD_COLS):
+        if checkBoard[0][col] == player and checkBoard[1][col]==player and checkBoard[2][col] ==player:
+            return True
     
+    for row in range(BOARD_ROWS):
+        if checkBoard[row][0] == player and checkBoard[row][1]==player and checkBoard[row][2] ==player:
+            return True
+    
+    if checkBoard[0][0]==player and checkBoard[1][1]==player and checkBoard[2][2]==player:
+        return True
+    
+    if checkBoard[0][2]==player and checkBoard[1][1]==player and checkBoard[2][0]==player:
+        return True
+    
+    return False
+
+
+
+
+
+
