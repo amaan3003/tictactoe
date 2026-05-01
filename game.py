@@ -9,7 +9,7 @@ pygame.init()
 WHITE = (255,255,255)
 BLACK = (0,0,0)
 RED = (255,0,0)
-GREEN = (0,255,0)
+GREEN = (0,255,0)       
 GREY = (180,180,180)
 
 # Dimensions
@@ -41,10 +41,10 @@ def draw_figures(color = WHITE):
     for row in range(BOARD_ROWS):
         for col in range(BOARD_COLS):
             if board[row][col] == 1:
-                pygame.draw.circle(screen,color,(int((SQUARE_SIZE // 2))+ col * SQUARE_SIZE),int(( SQUARE_SIZE // 2)+ row * SQUARE_SIZE), CIRCLE_RADIUS , CIRCLE_WIDTH)
+                pygame.draw.circle(screen,color,((SQUARE_SIZE //2+ col * SQUARE_SIZE),( SQUARE_SIZE // 2+ row * SQUARE_SIZE)), CIRCLE_RADIUS , CIRCLE_WIDTH)
             elif board[row][col]==2:
-                pygame.draw.line(screen,color, ( SQUARE_SIZE // 4 + SQUARE_SIZE*col,SQUARE_SIZE//4+SQUARE_SIZE*row),(col*SQUARE_SIZE + 3 * SQUARE_SIZE // 4, row*SQUARE_SIZE + 3* SQUARE_SIZE //4))
-                pygame.draw.line(screen,color, (col*SQUARE_SIZE + 3 * SQUARE_SIZE // 4, row*SQUARE_SIZE +SQUARE_SIZE//4), (SQUARE_SIZE // 4 + SQUARE_SIZE*col , 3 * SQUARE_SIZE//4+SQUARE_SIZE*row))  
+                pygame.draw.line(screen,color, ( SQUARE_SIZE // 4 + SQUARE_SIZE*col,SQUARE_SIZE//4+SQUARE_SIZE*row),(col*SQUARE_SIZE + 3 * SQUARE_SIZE // 4, row*SQUARE_SIZE + 3* SQUARE_SIZE //4),CROSS_WIDTH)
+                pygame.draw.line(screen,color, (col*SQUARE_SIZE + 3 * SQUARE_SIZE // 4, row*SQUARE_SIZE +SQUARE_SIZE//4), (SQUARE_SIZE // 4 + SQUARE_SIZE*col , 3 * SQUARE_SIZE//4+SQUARE_SIZE*row),CROSS_WIDTH)  
 
 
 
@@ -60,10 +60,9 @@ def available_space(row,col):
 def if_board_full(checkBoard = board):
     for row in range(BOARD_ROWS):
         for col in range(BOARD_COLS):
-            if checkBoard[row][col] !=0:
-                return True
-        else:
-            return False
+            if checkBoard[row][col] ==0:
+                return False
+    return True
         
 
 def check_win(player,checkBoard = board):
@@ -100,9 +99,9 @@ def minimax(minimax_board, depth , isMaximizing):
         for row in range(BOARD_ROWS):
             for col in range(BOARD_COLS):
                 if minimax_board[row][col] ==0:
-                    minimax_board[row][col]==2
+                    minimax_board[row][col]=2
                     score = minimax(minimax_board,depth+1,isMaximizing=False)
-                    minimax_board[row][col] ==0
+                    minimax_board[row][col] =0
                     bestScore = max(bestScore,score)
         return bestScore
 
@@ -111,9 +110,9 @@ def minimax(minimax_board, depth , isMaximizing):
         for row in range(BOARD_ROWS):
             for col in range(BOARD_COLS):
                 if minimax_board[row][col] ==0:
-                    minimax_board[row][col]==1
+                    minimax_board[row][col]=1
                     score = minimax(minimax_board,depth+1,isMaximizing=True)
-                    minimax_board[row][col] ==0
+                    minimax_board[row][col] =0
                     bestScore = min(bestScore,score)
         return bestScore
     
@@ -122,7 +121,7 @@ def best_move():
     best_score = -1000
     move = (-1,-1)
 
-    for rows in range(BOARD_ROWS):
+    for row in range(BOARD_ROWS):
         for col in range(BOARD_COLS):
             if board[row][col] == 0:
                 board[row][col]=2
@@ -140,8 +139,62 @@ def best_move():
 
 def restart_game():
     screen.fill(BLACK)
-    draw_lines
+    draw_lines()
     for row in range(BOARD_ROWS):
         for col in range(BOARD_COLS):
             board[row][col]=0
+
+
+
+draw_lines()
+
+player =1
+game_over = False
+
+while True:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            sys.exit()
+        
+        if event.type == pygame.MOUSEBUTTONDOWN and not game_over:
+            mouseX = event.pos[0] // SQUARE_SIZE
+            mouseY = event.pos[1] //SQUARE_SIZE
+
+            if available_space(mouseY,mouseX):
+                mark_space(mouseY,mouseX,player)
+                if check_win(player):
+                    game_over=True
+                player = player%2 +1
+
+                if not game_over:
+                    if  best_move():
+                        if check_win(2):
+                            game_over = True
+                        player = player%2 +1
+                
+                if not game_over:
+                    if if_board_full():
+                        game_over = True
+            
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_r:
+                restart_game()
+                game_over = False
+                player =1
+    
+    if not game_over:
+        draw_figures()
+    else:
+        if check_win(1):
+            draw_figures(GREEN)
+            draw_lines(GREEN)
+        elif check_win(2):
+            draw_lines(RED)
+            draw_figures(RED)
+        else:
+            draw_figures(GREY)
+            draw_lines(GREY)
+    
+    pygame.display.update()
+        
 
