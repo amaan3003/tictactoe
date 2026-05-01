@@ -86,5 +86,62 @@ def check_win(player,checkBoard = board):
 
 
 
+def minimax(minimax_board, depth , isMaximizing):
+    if check_win(2,minimax_board):
+        return float('inf')
+    if check_win(1,minimax_board):
+        return float('-inf')
+    elif if_board_full(minimax_board):
+        return 0
+    
 
+    if isMaximizing:
+        bestScore = -1000
+        for row in range(BOARD_ROWS):
+            for col in range(BOARD_COLS):
+                if minimax_board[row][col] ==0:
+                    minimax_board[row][col]==2
+                    score = minimax(minimax_board,depth+1,isMaximizing=False)
+                    minimax_board[row][col] ==0
+                    bestScore = max(bestScore,score)
+        return bestScore
+
+    else:
+        bestScore = 1000
+        for row in range(BOARD_ROWS):
+            for col in range(BOARD_COLS):
+                if minimax_board[row][col] ==0:
+                    minimax_board[row][col]==1
+                    score = minimax(minimax_board,depth+1,isMaximizing=True)
+                    minimax_board[row][col] ==0
+                    bestScore = min(bestScore,score)
+        return bestScore
+    
+
+def best_move():
+    best_score = -1000
+    move = (-1,-1)
+
+    for rows in range(BOARD_ROWS):
+        for col in range(BOARD_COLS):
+            if board[row][col] == 0:
+                board[row][col]=2
+                score = minimax(board,0,False)
+                board[row][col]=0
+                if score>best_score:
+                    best_score = score
+                    move = (row,col)
+
+    if move !=(-1,-1):
+        mark_space(move[0],move[1],2)
+        return True
+    return False    
+        
+
+def restart_game():
+    screen.fill(BLACK)
+    draw_lines
+    for row in range(BOARD_ROWS):
+        for col in range(BOARD_COLS):
+            board[row][col]=0
 
